@@ -166,7 +166,7 @@ export default function App() {
   }
 
   useEffect(() => {
-    loginAs("estudiante");
+    void loginAs("estudiante");
   }, []);
 
   // Captura REAL de eventos acotados de la pestaña cuando hay una sesión activa
@@ -211,7 +211,7 @@ export default function App() {
     if (!token || !activeSession) return;
     if (offlineMode) {
       const ev = {
-        clientEventId: `off-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        clientEventId: `off-${crypto.randomUUID()}`,
         type,
         payload,
         occurredAt: new Date().toISOString()

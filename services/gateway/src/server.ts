@@ -212,10 +212,27 @@ function seedDemoData() {
 }
 seedDemoData();
 
-function sendJson(res: http.ServerResponse, status: number, data: unknown) {
+const DEFAULT_CORS_ORIGIN = "http://localhost:5173";
+const ALLOWED_CORS_ORIGINS = new Set(
+  (process.env.CORS_ORIGINS ?? "http://localhost:5173,http://127.0.0.1:5173")
+    .split(",")
+    .map((o) => o.trim())
+    .filter(Boolean)
+);
+
+function getAllowedCorsOrigin(req?: http.IncomingMessage): string {
+  const origin = req?.headers.origin;
+  if (origin && ALLOWED_CORS_ORIGINS.has(origin)) {
+    return origin;
+  }
+  return DEFAULT_CORS_ORIGIN;
+}
+
+function sendJson(res: http.ServerResponse, status: number, data: unknown, req?: http.IncomingMessage) {
   res.writeHead(status, {
     "Content-Type": "application/json; charset=utf-8",
-    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Origin": getAllowedCorsOrigin(req),
+    "Vary": "Origin",
     "Access-Control-Allow-Headers": "Content-Type, Authorization",
     "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS"
   });
@@ -239,7 +256,8 @@ export function createGatewayServer(): http.Server {
   return http.createServer(async (req, res) => {
     if (req.method === "OPTIONS") {
       res.writeHead(204, {
-        "Access-Control-Allow-Origin": "*",
+        "Access-Control-Allow-Origin": getAllowedCorsOrigin(req),
+        "Vary": "Origin",
         "Access-Control-Allow-Headers": "Content-Type, Authorization",
         "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS"
       });
@@ -631,7 +649,8 @@ export function createGatewayServer(): http.Server {
         res.writeHead(200, {
           "Content-Type": "text/csv; charset=utf-8",
           "Content-Disposition": 'attachment; filename="nextlab_v2_reporte.csv"',
-          "Access-Control-Allow-Origin": "*"
+          "Access-Control-Allow-Origin": getAllowedCorsOrigin(req),
+          "Vary": "Origin"
         });
         return res.end(rows);
       }
