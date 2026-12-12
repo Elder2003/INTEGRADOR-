@@ -13,6 +13,7 @@ Este repositorio unifica la arquitectura **Microservicios v2** con la automatiza
 8. **SonarQube Static Analysis & Quality Gate (parámetro `RUN_SONARQUBE`):** ejecuta `@sonar/scan` leyendo `sonar-project.properties`, sube `reports/coverage/lcov.info` (~95.4% cobertura) y espera el veredicto del Quality Gate (`-Dsonar.qualitygate.wait=true`).
 9. **Frontend TypeCheck & Production Build:** ejecuta `tsc -b && vite build` y archiva `web/dist/**`.
 10. **Live HTTP Smoke Test (parámetro `RUN_SYSTEM_TESTS`):** levanta el API Gateway efímero con los 8 microservicios y verifica `/api/v1/health`.
+11. **Informe Ejecutivo en Lenguaje Natural:** consolida JUnit, Cucumber BDD (151 pasos), cobertura V8 (`c8`), SonarCloud y Smoke Test en un informe legible en español (`reports/informe-ejecutivo-pruebas.html` + `reports/informe-ejecutivo-pruebas.md`) y publica un resumen directo en la descripción del Build en Jenkins.
 
 ## Activar SonarQube en Jenkins (2 opciones)
 

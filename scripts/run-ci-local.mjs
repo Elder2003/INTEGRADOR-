@@ -74,6 +74,12 @@ const stages = [
     cmd: "npm",
     args: ["run", "build"],
     useShell: true
+  },
+  {
+    name: "Natural-Language QA Executive Report (HTML + Markdown)",
+    junit: null,
+    cmd: "node",
+    args: ["scripts/generate-qa-report.mjs"]
   }
 ];
 

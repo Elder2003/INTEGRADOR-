@@ -10,6 +10,7 @@
     "test:all": "npm test && npm run test:bdd",
     "test:coverage": "node -e \"import('node:fs').then(fs => fs.mkdirSync('reports', { recursive: true }))\" && c8 --all --temp-directory=.c8-tmp --include=\"packages/**/src/**/*.ts\" --include=\"services/**/src/**/*.ts\" --reporter=text --reporter=html --reporter=lcov --reporter=json-summary --reports-dir=reports/coverage --check-coverage --lines 85 --functions 85 npm run test:all",
     "sonar:scan": "sonar-scanner-npm",
+    "report:qa": "node scripts/generate-qa-report.mjs",
     "ci:local": "node scripts/run-ci-local.mjs",
     "dev:services": "node scripts/dev-stack.mjs",
     "dev:web": "npm --prefix web run dev",

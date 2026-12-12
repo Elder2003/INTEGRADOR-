@@ -169,10 +169,26 @@ pipeline {
         '''
       }
     }
+
+    stage('11. Informe Ejecutivo en Lenguaje Natural') {
+      steps {
+        sh 'node scripts/generate-qa-report.mjs'
+      }
+    }
   }
 
   post {
     always {
+      sh '''#!/usr/bin/env bash
+        if [ ! -f reports/informe-ejecutivo-pruebas.html ] && [ -f scripts/generate-qa-report.mjs ]; then
+          node scripts/generate-qa-report.mjs || true
+        fi
+      '''
+      script {
+        if (fileExists('reports/build-summary.txt')) {
+          currentBuild.description = readFile('reports/build-summary.txt').trim()
+        }
+      }
       junit allowEmptyResults: true, keepLongStdio: true, testResults: 'reports/junit-*.xml'
       archiveArtifacts artifacts: 'reports/**, web/dist/**/*', fingerprint: true, allowEmptyArchive: true
     }
