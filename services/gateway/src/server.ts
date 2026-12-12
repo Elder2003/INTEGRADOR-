@@ -212,20 +212,19 @@ function seedDemoData() {
 }
 seedDemoData();
 
-const DEFAULT_CORS_ORIGIN = "http://localhost:5173";
-const ALLOWED_CORS_ORIGINS = new Set(
-  (process.env.CORS_ORIGINS ?? "http://localhost:5173,http://127.0.0.1:5173")
-    .split(",")
-    .map((o) => o.trim())
-    .filter(Boolean)
-);
+const ALLOWED_CORS_ORIGINS = [
+  "http://localhost:5173",
+  "http://127.0.0.1:5173"
+] as const;
 
 function getAllowedCorsOrigin(req?: http.IncomingMessage): string {
-  const origin = req?.headers.origin;
-  if (origin && ALLOWED_CORS_ORIGINS.has(origin)) {
-    return origin;
+  const reqOrigin = req?.headers.origin;
+  for (const allowed of ALLOWED_CORS_ORIGINS) {
+    if (reqOrigin === allowed) {
+      return allowed;
+    }
   }
-  return DEFAULT_CORS_ORIGIN;
+  return ALLOWED_CORS_ORIGINS[0];
 }
 
 function sendJson(res: http.ServerResponse, status: number, data: unknown, req?: http.IncomingMessage) {
