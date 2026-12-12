@@ -1,0 +1,21 @@
+# SonarQube Community local para demostración y Quality Gate en Jenkins
+# Uso: docker compose -f docker-compose.sonarqube.yml up -d
+# Panel web: http://localhost:9000 (usuario inicial: admin / admin)
+services:
+  sonarqube:
+    image: sonarqube:lts-community
+    container_name: nextlab-sonarqube
+    ports:
+      - "9000:9000"
+    environment:
+      SONAR_ES_BOOTSTRAP_CHECKS_DISABLE: "true"
+    volumes:
+      - sonarqube_data:/opt/sonarqube/data
+      - sonarqube_logs:/opt/sonarqube/logs
+      - sonarqube_extensions:/opt/sonarqube/extensions
+    restart: unless-stopped
+
+volumes:
+  sonarqube_data:
+  sonarqube_logs:
+  sonarqube_extensions:

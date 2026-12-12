@@ -7,6 +7,21 @@ pipeline {
       defaultValue: true,
       description: 'Levanta el API Gateway efímero y ejecuta smoke test HTTP real (/api/v1/health + /api/v1/insights/percentiles).'
     )
+    booleanParam(
+      name: 'RUN_SONARQUBE',
+      defaultValue: false,
+      description: 'Ejecuta análisis estático y Quality Gate en SonarQube/SonarCloud (requiere credencial Secret Text "sonar-token" en Jenkins).'
+    )
+    string(
+      name: 'SONAR_HOST_URL',
+      defaultValue: 'http://127.0.0.1:9000',
+      description: 'URL del servidor SonarQube local (http://127.0.0.1:9000) o SonarCloud (https://sonarcloud.io).'
+    )
+    string(
+      name: 'SONAR_ORGANIZATION',
+      defaultValue: '',
+      description: 'Solo para SonarCloud: clave de organización (dejar vacío para SonarQube local).'
+    )
   }
 
   options {
@@ -35,8 +50,9 @@ pipeline {
       }
     }
 
-    stage('2. Install Frontend Dependencies') {
+    stage('2. Install Dependencies (Root BDD + Frontend)') {
       steps {
+        sh 'npm ci'
         dir('web') {
           sh 'npm ci'
         }
@@ -82,7 +98,48 @@ pipeline {
       }
     }
 
-    stage('6. Frontend TypeCheck & Production Build') {
+    stage('6. BDD Acceptance & Multi-Process Suite — Cucumber (JUnit + HTML)') {
+      steps {
+        sh '''#!/usr/bin/env bash
+          set -euo pipefail
+          npx cucumber-js
+        '''
+      }
+    }
+
+    stage('7. Code Coverage Quality Gate (V8 / c8)') {
+      steps {
+        sh '''#!/usr/bin/env bash
+          set -euo pipefail
+          npm run test:coverage
+        '''
+      }
+    }
+
+    stage('8. SonarQube Static Analysis & Quality Gate') {
+      when {
+        expression { params.RUN_SONARQUBE }
+      }
+      steps {
+        withCredentials([string(credentialsId: 'sonar-token', variable: 'SONAR_TOKEN')]) {
+          sh '''#!/usr/bin/env bash
+            set -euo pipefail
+            EXTRA_ARGS=()
+            if [ -n "${SONAR_ORGANIZATION:-}" ]; then
+              EXTRA_ARGS+=("-Dsonar.organization=${SONAR_ORGANIZATION}")
+            fi
+            ./node_modules/.bin/sonar-scanner-npm \
+              -Dsonar.host.url="${SONAR_HOST_URL}" \
+              -Dsonar.token="${SONAR_TOKEN}" \
+              -Dsonar.qualitygate.wait=true \
+              -Dsonar.qualitygate.timeout=180 \
+              "${EXTRA_ARGS[@]}" | tee reports/sonarqube-scan.log
+          '''
+        }
+      }
+    }
+
+    stage('9. Frontend TypeCheck & Production Build') {
       steps {
         dir('web') {
           sh 'npm run build'
@@ -90,7 +147,7 @@ pipeline {
       }
     }
 
-    stage('7. Live HTTP Smoke Test (Gateway + 8 Microservicios)') {
+    stage('10. Live HTTP Smoke Test (Gateway + 8 Microservicios)') {
       when {
         expression { params.RUN_SYSTEM_TESTS }
       }
@@ -120,10 +177,10 @@ pipeline {
       archiveArtifacts artifacts: 'reports/**, web/dist/**/*', fingerprint: true, allowEmptyArchive: true
     }
     success {
-      echo 'NextLab v2 CI/CD Pipeline: QUALITY GATE PASSED (100% TDD + Security + E2E + Build + Smoke).'
+      echo 'NextLab v2 CI/CD Pipeline: QUALITY GATE PASSED (TDD + Security + E2E + Cucumber BDD + Coverage >=85% + SonarQube + Build + Smoke).'
     }
     failure {
-      echo 'NextLab v2 CI/CD Pipeline: QUALITY GATE BLOCKED. Revisar reportes JUnit y logs en reports/.'
+      echo 'NextLab v2 CI/CD Pipeline: QUALITY GATE BLOCKED. Revisar reportes JUnit, Cucumber HTML, cobertura y SonarQube en reports/.'
     }
     cleanup {
       deleteDir()

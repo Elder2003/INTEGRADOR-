@@ -54,6 +54,20 @@ const stages = [
     ]
   },
   {
+    name: "BDD Acceptance & Multi-Process Suite (Cucumber)",
+    junit: path.join(REPORTS_DIR, "junit-cucumber.xml"),
+    cmd: "npx",
+    args: ["cucumber-js"],
+    useShell: true
+  },
+  {
+    name: "Code Coverage Quality Gate (V8 / c8 >= 85%)",
+    junit: null,
+    cmd: "npm",
+    args: ["run", "test:coverage"],
+    useShell: true
+  },
+  {
     name: "Frontend TypeCheck & Vite Production Build",
     junit: null,
     cwd: path.join(ROOT, "web"),
@@ -86,7 +100,7 @@ for (const st of stages) {
 }
 
 const summary = {
-  pipeline: "NextLab v2 — Jenkins CI/CD Quality Gate",
+  pipeline: "NextLab v2 — Jenkins CI/CD Quality Gate (TDD + Cucumber BDD + Coverage)",
   executedAt: new Date().toISOString(),
   overallStatus: allPassed ? "PASSED" : "FAILED",
   stages: results
