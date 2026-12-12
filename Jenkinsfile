@@ -9,18 +9,18 @@ pipeline {
     )
     booleanParam(
       name: 'RUN_SONARQUBE',
-      defaultValue: false,
+      defaultValue: true,
       description: 'Ejecuta análisis estático y Quality Gate en SonarQube/SonarCloud (requiere credencial Secret Text "sonar-token" en Jenkins).'
     )
     string(
       name: 'SONAR_HOST_URL',
-      defaultValue: 'http://127.0.0.1:9000',
-      description: 'URL del servidor SonarQube local (http://127.0.0.1:9000) o SonarCloud (https://sonarcloud.io).'
+      defaultValue: 'https://sonarcloud.io',
+      description: 'URL del servidor SonarCloud (https://sonarcloud.io) o SonarQube local (http://127.0.0.1:9000).'
     )
     string(
       name: 'SONAR_ORGANIZATION',
-      defaultValue: '',
-      description: 'Solo para SonarCloud: clave de organización (dejar vacío para SonarQube local).'
+      defaultValue: 'elder2003',
+      description: 'Clave de organización en SonarCloud (dejar vacío para SonarQube local).'
     )
   }
 
