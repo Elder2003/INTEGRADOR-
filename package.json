@@ -1,0 +1,14 @@
+{
+  "name": "nextlab-v2",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "NextLab v2 — Plataforma de seguimiento académico con trazabilidad, revisión docente, microservicios y Jenkins CI/CD (UNIFRANZ Cochabamba)",
+  "scripts": {
+    "test": "node --test packages/shared/test/*.test.ts services/*/test/*.test.ts",
+    "ci:local": "node scripts/run-ci-local.mjs",
+    "dev:services": "node scripts/dev-stack.mjs",
+    "dev:web": "npm --prefix web run dev",
+    "build:web": "npm --prefix web run build"
+  }
+}
